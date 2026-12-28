@@ -1,0 +1,5 @@
+# Para guardar en S3: en broker.properties, cambia el backend y la carpeta por estas líneas
+# (y filesystem-1.2.1 por s3-1.2.1 en la ruta del plugin). Necesita tu propio bucket.
+rsm.config.storage.backend.class=io.aiven.kafka.tieredstorage.storage.s3.S3Storage
+rsm.config.storage.s3.bucket.name=brujula-kafka-segmentos
+rsm.config.storage.s3.region=eu-south-2

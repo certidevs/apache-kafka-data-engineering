@@ -1,0 +1,10 @@
+{
+  "connector.class": "io.debezium.connector.postgresql.PostgresConnector",
+  "database.hostname": "postgres",
+  "database.port": "5432",
+  "database.user": "postgres",
+  "database.password": "brujula",
+  "database.dbname": "tienda",
+  "table.include.list": "public.pedidos",
+  "topic.prefix": "tienda"
+}

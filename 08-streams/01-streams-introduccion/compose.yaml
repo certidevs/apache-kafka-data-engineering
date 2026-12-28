@@ -1,0 +1,4 @@
+# Laboratorio común del repositorio, en entorno/compose.yaml
+name: brujula-repo
+include:
+  - ../../entorno/compose.yaml

@@ -1,0 +1,8 @@
+groups:
+  - name: brujula
+    rules:
+      - alert: BrujulaLagSostenido
+        expr: sum by (consumergroup, topic) (kafka_consumergroup_lag) > 50
+        for: 2m
+        labels: {severity: warning}
+        annotations: {summary: "Retraso sostenido en {{ $labels.consumergroup }}"}

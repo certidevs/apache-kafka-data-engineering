@@ -1,0 +1,7 @@
+{
+  "connector.class": "FileStreamSink",
+  "topics": "pedidos-rotos",
+  "file": "/tmp/pedidos.txt",
+  "value.converter": "org.apache.kafka.connect.json.JsonConverter",
+  "value.converter.schemas.enable": "false"
+}

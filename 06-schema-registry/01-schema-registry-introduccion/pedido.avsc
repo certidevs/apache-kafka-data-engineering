@@ -1,0 +1,11 @@
+{
+  "type": "record",
+  "name": "Pedido",
+  "namespace": "es.brujula",
+  "fields": [
+    {"name": "pedido_id", "type": "int"},
+    {"name": "cliente_id", "type": "int"},
+    {"name": "canal", "type": "string"},
+    {"name": "total", "type": "string"}
+  ]
+}

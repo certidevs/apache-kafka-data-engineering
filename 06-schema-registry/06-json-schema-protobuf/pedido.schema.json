@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Pedido",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["pedido_id", "cliente_id", "fecha", "canal", "estado", "lineas", "total"],
+  "properties": {
+    "pedido_id": {"type": "integer"},
+    "cliente_id": {"type": "integer"},
+    "fecha": {"type": "string", "format": "date-time"},
+    "canal": {"enum": ["Web", "App", "Tienda"]},
+    "estado": {"type": "string"},
+    "lineas": {"type": "array", "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["producto_id", "unidades", "precio", "descuento"],
+      "properties": {
+        "producto_id": {"type": "integer"},
+        "unidades": {"type": "integer"},
+        "precio": {"type": "string", "pattern": "^\\d+\\.\\d{1,2}$"},
+        "descuento": {"type": "string", "pattern": "^\\d+\\.\\d{1,2}$"}
+      }
+    }},
+    "total": {"type": "string", "pattern": "^\\d+\\.\\d{1,2}$"}
+  }
+}

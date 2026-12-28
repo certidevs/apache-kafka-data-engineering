@@ -1,0 +1,12 @@
+{
+  "connector.class": "io.debezium.connector.jdbc.JdbcSinkConnector",
+  "topics": "tienda.public.pedidos",
+  "connection.url": "jdbc:postgresql://analisis:5432/analisis",
+  "connection.username": "postgres",
+  "connection.password": "brujula",
+  "insert.mode": "upsert",
+  "primary.key.mode": "record_key",
+  "delete.enabled": "true",
+  "schema.evolution": "basic",
+  "collection.name.format": "pedidos"
+}

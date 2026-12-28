@@ -1,0 +1,31 @@
+name: brujula-tiered
+services:
+  kafka:
+    image: apache/kafka:4.4.0
+    hostname: kafka
+    ports: ["127.0.0.1:9092:39092"]
+    environment:
+      CLUSTER_ID: MDEyMzQ1Njc4OWFiY2RlZg
+      KAFKA_HEAP_OPTS: -Xmx512m
+      # Evita la intrínseca Java afectada por CVE-2026-114938 en esta imagen
+      KAFKA_OPTS: -XX:-UseBASE64Intrinsics
+    volumes:
+      - kafka-data:/var/lib/kafka/data
+      - ./broker.properties:/etc/kafka/broker.properties:ro
+      - ./plugins:/plugins:ro
+      - ./almacen:/almacen-remoto
+    entrypoint: ["/bin/bash", "-ec"]
+    command:
+      - |
+        if [ ! -f /var/lib/kafka/data/meta.properties ]; then
+          /opt/kafka/bin/kafka-storage.sh format --standalone \
+            -t "$$CLUSTER_ID" -c /etc/kafka/broker.properties
+        fi
+        exec /opt/kafka/bin/kafka-server-start.sh /etc/kafka/broker.properties
+    healthcheck:
+      test: ["CMD", "nc", "-z", "kafka", "29092"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+volumes:
+  kafka-data:

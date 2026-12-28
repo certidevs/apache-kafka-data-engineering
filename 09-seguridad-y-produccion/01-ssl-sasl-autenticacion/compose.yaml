@@ -1,0 +1,32 @@
+services:
+  kafka:
+    image: apache/kafka:4.4.0
+    ports:
+      - "127.0.0.1:9092:9094"
+    environment:
+      CLUSTER_ID: "MkU3OEVBNTcwNTJENDM2Qk"
+      ADMIN_PASS: "${KAFKA_ADMIN_PASS:-clave-admin-pruebas}"
+      KAFKA_HEAP_OPTS: -Xmx512m
+      # Evita el fallo de Java CVE-2026-114938 mientras no haya imagen corregida
+      KAFKA_OPTS: -XX:-UseBASE64Intrinsics
+    volumes:
+      - kafka:/var/lib/kafka/data
+      - ./broker.properties:/etc/kafka/broker.properties:ro
+      - ./certs:/certs:ro
+    entrypoint: ["/bin/bash", "-ec"]
+    command:
+      - |
+        if [ ! -f /var/lib/kafka/data/meta.properties ]; then
+          /opt/kafka/bin/kafka-storage.sh format --standalone \
+            -t "$$CLUSTER_ID" -c /etc/kafka/broker.properties \
+            --add-scram "SCRAM-SHA-512=[name=\"admin\",password=\"$$ADMIN_PASS\"]"
+        fi
+        exec /opt/kafka/bin/kafka-server-start.sh /etc/kafka/broker.properties
+    healthcheck:
+      test: ["CMD", "nc", "-z", "localhost", "29092"]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+
+volumes:
+  kafka:

@@ -1,0 +1,5 @@
+bootstrap.servers=pkc-xxxxx.eu-south-2.aws.confluent.cloud:9092
+security.protocol=SASL_SSL
+sasl.mechanism=PLAIN
+sasl.username=TU_API_KEY
+sasl.password=TU_API_SECRET

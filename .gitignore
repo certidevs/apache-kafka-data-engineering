@@ -1,0 +1,37 @@
+# Entorno de Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Datos descargados con datos/descargar.py (las carpetas datos/ de las lecciones
+# llevan su propio .gitignore)
+datos/*
+!datos/descargar.py
+
+# Maven
+target/
+dependency-reduced-pom.xml
+
+# Estado y registros de las aplicaciones
+estado/
+*.log
+*.pid
+
+# Secretos y ficheros con claves
+.env
+.env.bak
+cloud.properties
+
+# Descargas, plugins y almacenes de las lecciones
+*.jar
+*.tgz
+*.asc
+*.sha512
+KEYS
+kafka_2.13-*/
+plugins/
+almacen/
+
+# Ficheros generados
+pedido_pb2.py

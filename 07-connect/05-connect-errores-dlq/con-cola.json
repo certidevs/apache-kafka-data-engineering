@@ -1,0 +1,11 @@
+{
+  "connector.class": "FileStreamSink",
+  "topics": "pedidos-rotos",
+  "file": "/tmp/con-cola.txt",
+  "value.converter": "org.apache.kafka.connect.json.JsonConverter",
+  "value.converter.schemas.enable": "false",
+  "errors.tolerance": "all",
+  "errors.deadletterqueue.topic.name": "pedidos-rotos-dlq",
+  "errors.deadletterqueue.context.headers.enable": "true",
+  "errors.deadletterqueue.topic.replication.factor": "1"
+}

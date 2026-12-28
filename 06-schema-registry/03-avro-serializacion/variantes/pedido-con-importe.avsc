@@ -1,0 +1,26 @@
+{
+  "type": "record",
+  "name": "Pedido",
+  "namespace": "es.brujula",
+  "fields": [
+    {"name": "pedido_id", "type": "int"},
+    {"name": "cliente_id", "type": "int"},
+    {"name": "fecha", "type": {"type": "long", "logicalType": "timestamp-millis"}},
+    {"name": "canal", "type": {"type": "enum", "name": "Canal",
+                               "symbols": ["Web", "App", "Tienda"]}},
+    {"name": "estado", "type": "string"},
+    {"name": "cupon", "type": ["null", "string"], "default": null},
+    {"name": "moneda", "type": "string", "default": "EUR"},
+    {"name": "lineas", "type": {"type": "array", "items": {
+      "type": "record", "name": "Linea", "fields": [
+        {"name": "producto_id", "type": "int"},
+        {"name": "unidades", "type": "int"},
+        {"name": "precio", "type": {"type": "bytes", "logicalType": "decimal",
+                                    "precision": 8, "scale": 2}},
+        {"name": "descuento", "type": {"type": "bytes", "logicalType": "decimal",
+                                       "precision": 3, "scale": 2}}
+      ]}}},
+    {"name": "importe", "type": {"type": "bytes", "logicalType": "decimal",
+                               "precision": 10, "scale": 2}}
+  ]
+}

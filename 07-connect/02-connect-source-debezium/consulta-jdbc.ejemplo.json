@@ -1,0 +1,12 @@
+{
+  "connector.class": "io.confluent.connect.jdbc.JdbcSourceConnector",
+  "connection.url": "jdbc:postgresql://postgres:5432/tienda",
+  "connection.user": "postgres",
+  "connection.password": "brujula",
+  "table.whitelist": "productos",
+  "mode": "timestamp+incrementing",
+  "incrementing.column.name": "producto_id",
+  "timestamp.column.name": "actualizado",
+  "topic.prefix": "consulta-",
+  "poll.interval.ms": "10000"
+}

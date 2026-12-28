@@ -1,0 +1,27 @@
+{
+  "type": "record",
+  "name": "Pedido",
+  "namespace": "es.brujula",
+  "doc": "Un mensaje por pedido confirmado. Responde el equipo de Tienda online.",
+  "fields": [
+    {"name": "pedido_id", "type": "int", "doc": "No se repite entre pedidos"},
+    {"name": "cliente_id", "type": "int", "doc": "Es también la clave del mensaje"},
+    {"name": "fecha", "type": {"type": "long", "logicalType": "timestamp-millis"},
+     "doc": "Instante de la compra"},
+    {"name": "canal", "type": {"type": "enum", "name": "Canal",
+                               "symbols": ["Web", "App", "Tienda"]}},
+    {"name": "estado", "type": "string", "doc": "Entregado, Devuelto o Cancelado"},
+    {"name": "lineas", "type": {"type": "array", "items": {
+      "type": "record", "name": "Linea", "fields": [
+        {"name": "producto_id", "type": "int"},
+        {"name": "unidades", "type": "int"},
+        {"name": "precio", "type": {"type": "bytes", "logicalType": "decimal",
+                                    "precision": 8, "scale": 2}},
+        {"name": "descuento", "type": {"type": "bytes", "logicalType": "decimal",
+                                       "precision": 3, "scale": 2}}
+      ]}}},
+    {"name": "total", "type": {"type": "bytes", "logicalType": "decimal",
+                               "precision": 10, "scale": 2},
+     "doc": "Importe cobrado en euros"}
+  ]
+}

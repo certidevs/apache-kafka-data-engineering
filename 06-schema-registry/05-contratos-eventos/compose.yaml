@@ -1,0 +1,4 @@
+# Laboratorio común del repositorio, en entorno/compose-esquemas.yaml
+name: brujula-repo-esquemas
+include:
+  - ../../entorno/compose-esquemas.yaml

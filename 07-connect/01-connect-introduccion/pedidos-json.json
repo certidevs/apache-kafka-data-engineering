@@ -1,0 +1,10 @@
+{
+  "name": "pedidos-json",
+  "config": {
+    "connector.class": "FileStreamSource",
+    "file": "/entrada/pedidos.csv",
+    "topic": "pedidos-json",
+    "value.converter": "org.apache.kafka.connect.json.JsonConverter",
+    "value.converter.schemas.enable": "false"
+  }
+}

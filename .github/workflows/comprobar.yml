@@ -1,0 +1,86 @@
+name: Comprobar
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - name: Crear el entorno
+        run: uv sync --group comprobacion
+      - name: Descargar los datos
+        run: uv run python datos/descargar.py
+      - name: Compilar todo el Python
+        run: uv run python -m compileall -q -x '\.venv' .
+      - name: Pruebas de las plantillas
+        run: uv run --group comprobacion pytest
+      - name: Prácticas de Python
+        run: bash .github/scripts/comprobar-practicas.sh python
+      - name: JSON, scripts y compose
+        run: |
+          uv run python - <<'PY'
+          import json, pathlib
+          for ruta in pathlib.Path(".").rglob("*"):
+              if ruta.suffix in (".json", ".avsc") and not {".venv", "target"} & set(ruta.parts):
+                  json.loads(ruta.read_text(encoding="utf-8"))
+          PY
+          find . -name '*.sh' -not -path './.venv/*' -print0 | xargs -0 -n1 bash -n
+          find . -name 'compose*.yaml' -not -path './.venv/*' -print0 | xargs -0 -n1 -I{} docker compose -f {} config -q
+
+  java:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Compilar y probar los proyectos de las lecciones y la plantilla
+        run: |
+          find . -name pom.xml -not -path './*/practicas/*' -print | sort | while read -r pom; do
+            echo "== $pom"
+            mvn -q -B -f "$pom" test
+          done
+      - name: Prácticas de Java
+        run: bash .github/scripts/comprobar-practicas.sh java
+
+  laboratorio:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - name: Crear el entorno y los datos
+        run: |
+          uv sync
+          uv run python datos/descargar.py
+      - name: Enviar y leer en un Kafka de verdad
+        working-directory: 01-fundamentos/01-introduccion-event-streaming
+        run: |
+          set -e
+          docker compose up -d --wait
+          kafka() { docker compose exec -T kafka /opt/kafka/bin/"$@"; }
+          kafka kafka-topics.sh --bootstrap-server localhost:9092 --create --topic pedidos --partitions 3
+          docker compose exec -T kafka sh -c 'head -n 50 /datos/pedidos.txt |
+            /opt/kafka/bin/kafka-console-producer.sh --bootstrap-server localhost:9092 --topic pedidos \
+            --reader-property parse.key=true --reader-property "key.separator=|"'
+          kafka kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic pedidos \
+            --group almacen --from-beginning --max-messages 50 > leidos.txt
+          test "$(wc -l < leidos.txt)" -eq 50
+          uv run python ../../plantillas/informe-grupo/informe.py --grupo almacen --umbral 0
+      - name: Registros del broker si algo falla
+        if: failure()
+        working-directory: 01-fundamentos/01-introduccion-event-streaming
+        run: docker compose logs --tail 100 kafka
+      - name: Apagar el laboratorio
+        if: always()
+        working-directory: 01-fundamentos/01-introduccion-event-streaming
+        run: docker compose down -v

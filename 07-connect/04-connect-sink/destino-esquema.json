@@ -1,0 +1,16 @@
+{
+  "connector.class": "io.debezium.connector.jdbc.JdbcSinkConnector",
+  "topics": "analitica.public.pedidos",
+  "connection.url": "jdbc:postgresql://analisis:5432/analisis",
+  "connection.username": "postgres",
+  "connection.password": "brujula",
+  "insert.mode": "upsert",
+  "primary.key.mode": "record_key",
+  "delete.enabled": "true",
+  "schema.evolution": "basic",
+  "collection.name.format": "pedidos",
+  "key.converter": "org.apache.kafka.connect.json.JsonConverter",
+  "key.converter.schemas.enable": "true",
+  "value.converter": "org.apache.kafka.connect.json.JsonConverter",
+  "value.converter.schemas.enable": "true"
+}

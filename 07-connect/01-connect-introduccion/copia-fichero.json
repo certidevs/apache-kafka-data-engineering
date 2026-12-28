@@ -1,0 +1,9 @@
+{
+  "name": "copia-fichero",
+  "config": {
+    "connector.class": "FileStreamSink",
+    "tasks.max": "1",
+    "topics": "pedidos-fichero",
+    "file": "/tmp/copia.csv"
+  }
+}

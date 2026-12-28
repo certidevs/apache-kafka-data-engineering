@@ -1,0 +1,60 @@
+name: brujula-actualizacion
+x-broker: &broker
+  healthcheck:
+    test: ["CMD", "bash", "-ec", "echo > /dev/tcp/127.0.0.1/29092"]
+    interval: 5s
+    timeout: 20s
+    retries: 60
+x-comun: &comun
+  CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
+  KAFKA_PROCESS_ROLES: broker,controller
+  KAFKA_CONTROLLER_QUORUM_VOTERS: "1@kafka1:9093,2@kafka2:9093,3@kafka3:9093"
+  KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+  KAFKA_LISTENERS: BROKER://:29092,HOST://:39092,CONTROLLER://:9093
+  KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: BROKER:PLAINTEXT,HOST:PLAINTEXT,CONTROLLER:PLAINTEXT
+  KAFKA_INTER_BROKER_LISTENER_NAME: BROKER
+  KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: "3"
+  KAFKA_DEFAULT_REPLICATION_FACTOR: "3"
+  KAFKA_MIN_INSYNC_REPLICAS: "2"
+  KAFKA_HEAP_OPTS: -Xmx384m
+  # Las imágenes llevan un Java con el fallo CVE-2026-114938
+  KAFKA_OPTS: -XX:-UseBASE64Intrinsics
+services:
+  kafka1:
+    <<: *broker
+    image: apache/kafka:${VERSION_KAFKA1}
+    hostname: kafka1
+    ports: ["127.0.0.1:9092:39092"]
+    environment:
+      <<: *comun
+      KAFKA_NODE_ID: "1"
+      KAFKA_ADVERTISED_LISTENERS: BROKER://kafka1:29092,HOST://localhost:9092
+    volumes: [kafka1-data:/var/lib/kafka/data]
+  kafka2:
+    <<: *broker
+    image: apache/kafka:${VERSION_KAFKA2}
+    hostname: kafka2
+    ports: ["127.0.0.1:19092:39092"]
+    environment:
+      <<: *comun
+      KAFKA_NODE_ID: "2"
+      KAFKA_ADVERTISED_LISTENERS: BROKER://kafka2:29092,HOST://localhost:19092
+    volumes: [kafka2-data:/var/lib/kafka/data]
+  kafka3:
+    <<: *broker
+    image: apache/kafka:${VERSION_KAFKA3}
+    hostname: kafka3
+    ports: ["127.0.0.1:19093:39092"]
+    environment:
+      <<: *comun
+      KAFKA_NODE_ID: "3"
+      KAFKA_ADVERTISED_LISTENERS: BROKER://kafka3:29092,HOST://localhost:19093
+    volumes: [kafka3-data:/var/lib/kafka/data]
+  herramientas:
+    image: apache/kafka:4.4.0
+    entrypoint: ["sleep", "infinity"]
+    environment: {KAFKA_OPTS: -XX:-UseBASE64Intrinsics}
+volumes:
+  kafka1-data:
+  kafka2-data:
+  kafka3-data:

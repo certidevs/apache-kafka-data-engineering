@@ -1,0 +1,23 @@
+{
+  "connector.class": "io.debezium.connector.postgresql.PostgresConnector",
+  "plugin.name": "pgoutput",
+  "database.hostname": "postgres",
+  "database.port": "5432",
+  "database.user": "postgres",
+  "database.password": "brujula",
+  "database.dbname": "tienda",
+  "table.include.list": "public.pedidos",
+  "topic.prefix": "tienda",
+  "decimal.handling.mode": "string",
+  "transforms": "plano,sinEmail,origen,ruta",
+  "transforms.plano.type": "io.debezium.transforms.ExtractNewRecordState",
+  "transforms.sinEmail.type": "org.apache.kafka.connect.transforms.ReplaceField$Value",
+  "transforms.sinEmail.exclude": "email",
+  "transforms.sinEmail.renames": "total:importe",
+  "transforms.origen.type": "org.apache.kafka.connect.transforms.InsertField$Value",
+  "transforms.origen.static.field": "origen",
+  "transforms.origen.static.value": "tienda_web",
+  "transforms.ruta.type": "org.apache.kafka.connect.transforms.RegexRouter",
+  "transforms.ruta.regex": "tienda\\.public\\.(.*)",
+  "transforms.ruta.replacement": "analisis.$1"
+}

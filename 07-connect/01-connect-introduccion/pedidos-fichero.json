@@ -1,0 +1,9 @@
+{
+  "name": "pedidos-fichero",
+  "config": {
+    "connector.class": "FileStreamSource",
+    "tasks.max": "1",
+    "file": "/entrada/pedidos.csv",
+    "topic": "pedidos-fichero"
+  }
+}

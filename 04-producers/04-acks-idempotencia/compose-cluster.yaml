@@ -1,0 +1,47 @@
+x-nodo: &nodo
+  image: apache/kafka:4.4.0
+  healthcheck:
+    test: /opt/kafka/bin/kafka-cluster.sh cluster-id --bootstrap-server localhost:29092
+    interval: 5s
+    timeout: 15s
+    retries: 30
+
+x-entorno: &entorno
+  CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
+  KAFKA_PROCESS_ROLES: broker,controller
+  KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka-1:9093,2@kafka-2:9093,3@kafka-3:9093
+  KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+  KAFKA_LISTENERS: INTERNO://:29092,EXTERNO://:9092,CONTROLLER://:9093
+  KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNO:PLAINTEXT,EXTERNO:PLAINTEXT,CONTROLLER:PLAINTEXT
+  KAFKA_INTER_BROKER_LISTENER_NAME: INTERNO
+  KAFKA_DEFAULT_REPLICATION_FACTOR: 3
+  KAFKA_MIN_INSYNC_REPLICAS: 2
+  # Tarda 20 segundos (9 por defecto) en dar por caído a un broker, para que se vean los reintentos
+  KAFKA_BROKER_SESSION_TIMEOUT_MS: 20000
+  KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 3
+  KAFKA_HEAP_OPTS: -Xmx400m
+  # Evita el fallo de Java CVE-2026-114938 mientras la imagen no traiga un Java corregido
+  KAFKA_OPTS: -XX:-UseBASE64Intrinsics
+
+services:
+  kafka-1:
+    <<: *nodo
+    ports: ["127.0.0.1:9092:9092"]
+    environment:
+      <<: *entorno
+      KAFKA_NODE_ID: 1
+      KAFKA_ADVERTISED_LISTENERS: INTERNO://kafka-1:29092,EXTERNO://localhost:9092
+  kafka-2:
+    <<: *nodo
+    ports: ["127.0.0.1:9093:9092"]
+    environment:
+      <<: *entorno
+      KAFKA_NODE_ID: 2
+      KAFKA_ADVERTISED_LISTENERS: INTERNO://kafka-2:29092,EXTERNO://localhost:9093
+  kafka-3:
+    <<: *nodo
+    ports: ["127.0.0.1:9094:9092"]
+    environment:
+      <<: *entorno
+      KAFKA_NODE_ID: 3
+      KAFKA_ADVERTISED_LISTENERS: INTERNO://kafka-3:29092,EXTERNO://localhost:9094

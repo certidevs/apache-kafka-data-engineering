@@ -1,0 +1,80 @@
+x-kafka-env: &kafka-env
+  KAFKA_PROCESS_ROLES: broker,controller
+  KAFKA_CONTROLLER_QUORUM_VOTERS: "1@kafka1:9093,2@kafka2:9093,3@kafka3:9093"
+  KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+  KAFKA_LISTENERS: BROKER://:29092,HOST://:39092,CONTROLLER://:9093
+  KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: BROKER:PLAINTEXT,HOST:PLAINTEXT,CONTROLLER:PLAINTEXT
+  KAFKA_INTER_BROKER_LISTENER_NAME: BROKER
+  KAFKA_CONTROLLER_QUORUM_ELECTION_TIMEOUT_MS: "15000"
+  KAFKA_CONTROLLER_QUORUM_FETCH_TIMEOUT_MS: "30000"
+  KAFKA_CONTROLLER_QUORUM_REQUEST_TIMEOUT_MS: "15000"
+  KAFKA_INITIAL_BROKER_REGISTRATION_TIMEOUT_MS: "300000"
+  KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: "3"
+  KAFKA_DEFAULT_REPLICATION_FACTOR: "3"
+  KAFKA_MIN_INSYNC_REPLICAS: "2"
+  KAFKA_HEAP_OPTS: -Xmx384m
+  # Evita el fallo Java CVE-2026-114938 mientras la imagen no tenga Java corregido
+  KAFKA_OPTS: -XX:-UseBASE64Intrinsics -javaagent:/etc/kafka/jmx.jar=7071:/etc/kafka/jmx-exporter.yml
+x-kafka: &kafka
+  image: apache/kafka:4.4.0
+  volumes:
+    - ./jmx_prometheus_javaagent-1.7.0.jar:/etc/kafka/jmx.jar:ro
+    - ./jmx-exporter.yml:/etc/kafka/jmx-exporter.yml:ro
+  healthcheck:
+    test: ["CMD", "bash", "-ec", "echo > /dev/tcp/127.0.0.1/29092"]
+    interval: 5s
+    timeout: 20s
+    retries: 36
+services:
+  kafka1:
+    <<: *kafka
+    hostname: kafka1
+    ports: ["127.0.0.1:9092:39092", "127.0.0.1:7071:7071"]
+    environment: {<<: *kafka-env, CLUSTER_ID: "MkU3OEVBNTcwNTJENDM2Qk", KAFKA_NODE_ID: "1", KAFKA_ADVERTISED_LISTENERS: "BROKER://kafka1:29092,HOST://localhost:9092"}
+  kafka2:
+    <<: *kafka
+    hostname: kafka2
+    ports: ["127.0.0.1:9094:39092", "127.0.0.1:7072:7071"]
+    environment: {<<: *kafka-env, CLUSTER_ID: "MkU3OEVBNTcwNTJENDM2Qk", KAFKA_NODE_ID: "2", KAFKA_ADVERTISED_LISTENERS: "BROKER://kafka2:29092,HOST://localhost:9094"}
+  kafka3:
+    <<: *kafka
+    hostname: kafka3
+    ports: ["127.0.0.1:9095:39092", "127.0.0.1:7073:7071"]
+    environment: {<<: *kafka-env, CLUSTER_ID: "MkU3OEVBNTcwNTJENDM2Qk", KAFKA_NODE_ID: "3", KAFKA_ADVERTISED_LISTENERS: "BROKER://kafka3:29092,HOST://localhost:9095"}
+  kafka-tools:
+    image: apache/kafka:4.4.0
+    entrypoint: ["bash", "-ec"]
+    command: ["sleep infinity"]
+    # La CLI usa el Java de la imagen afectada por CVE-2026-114938.
+    environment: {KAFKA_OPTS: -XX:-UseBASE64Intrinsics}
+    healthcheck:
+      test: ["CMD", "nc", "-z", "kafka1", "29092"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+    depends_on: [kafka1, kafka2, kafka3]
+  kafka-exporter:
+    image: danielqsj/kafka-exporter:v1.12.0
+    restart: on-failure
+    command: ["--kafka.server=kafka1:29092", "--kafka.server=kafka2:29092", "--kafka.server=kafka3:29092", "--kafka.version=4.4.0", "--refresh.metadata=1s"]
+    ports: ["127.0.0.1:9308:9308"]
+    depends_on:
+      kafka-tools: {condition: service_healthy}
+  prometheus:
+    image: prom/prometheus:v3.17.0
+    ports: ["127.0.0.1:9090:9090"]
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./kafka-alerts.yml:/etc/prometheus/kafka-alerts.yml:ro
+    depends_on: [kafka-exporter]
+  grafana:
+    image: grafana/grafana:13.4.1
+    ports: ["127.0.0.1:3000:3000"]
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: "${GRAFANA_PASS:-solo-laboratorio}"
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+    depends_on: [prometheus]

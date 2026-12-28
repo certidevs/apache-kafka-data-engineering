@@ -1,0 +1,93 @@
+name: brujula-operaciones
+x-kafka: &kafka
+  image: apache/kafka:4.4.0
+  environment: &base
+    KAFKA_CONTROLLER_QUORUM_VOTERS: "1@kafka1:9093,2@kafka2:9093,3@kafka3:9093"
+    KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+    KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: BROKER:PLAINTEXT,HOST:PLAINTEXT,CONTROLLER:PLAINTEXT
+    KAFKA_INTER_BROKER_LISTENER_NAME: BROKER
+    KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: "3"
+    KAFKA_DEFAULT_REPLICATION_FACTOR: "3"
+    KAFKA_MIN_INSYNC_REPLICAS: "2"
+    KAFKA_LOG_DIRS: /var/lib/kafka/data
+    KAFKA_AUTO_LEADER_REBALANCE_ENABLE: "false"
+    KAFKA_CONTROLLER_QUORUM_ELECTION_TIMEOUT_MS: "15000"
+    KAFKA_CONTROLLER_QUORUM_FETCH_TIMEOUT_MS: "30000"
+    KAFKA_CONTROLLER_QUORUM_REQUEST_TIMEOUT_MS: "15000"
+    KAFKA_INITIAL_BROKER_REGISTRATION_TIMEOUT_MS: "300000"
+    KAFKA_HEAP_OPTS: -Xmx384m
+    # Desactiva la intrínseca Java afectada por CVE-2026-114938 en esta imagen
+    KAFKA_OPTS: -XX:-UseBASE64Intrinsics
+  healthcheck:
+    test: ["CMD", "bash", "-ec", "echo > /dev/tcp/127.0.0.1/29092"]
+    interval: 5s
+    timeout: 20s
+    retries: 48
+services:
+  kafka1:
+    <<: *kafka
+    hostname: kafka1
+    ports: ["127.0.0.1:9092:39092"]
+    environment:
+      <<: *base
+      CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
+      KAFKA_NODE_ID: "1"
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: BROKER://:29092,HOST://:39092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: BROKER://kafka1:29092,HOST://localhost:9092
+    volumes: [kafka1-data:/var/lib/kafka/data]
+  kafka2:
+    <<: *kafka
+    hostname: kafka2
+    ports: ["127.0.0.1:19092:39092"]
+    environment:
+      <<: *base
+      CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
+      KAFKA_NODE_ID: "2"
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: BROKER://:29092,HOST://:39092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: BROKER://kafka2:29092,HOST://localhost:19092
+    volumes: [kafka2-data:/var/lib/kafka/data]
+  kafka3:
+    <<: *kafka
+    hostname: kafka3
+    ports: ["127.0.0.1:19093:39092"]
+    environment:
+      <<: *base
+      CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
+      KAFKA_NODE_ID: "3"
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: BROKER://:29092,HOST://:39092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: BROKER://kafka3:29092,HOST://localhost:19093
+    volumes: [kafka3-data:/var/lib/kafka/data]
+  kafka4:
+    <<: *kafka
+    hostname: kafka4
+    ports: ["127.0.0.1:19094:39092"]
+    environment:
+      <<: *base
+      CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
+      KAFKA_NODE_ID: "4"
+      KAFKA_PROCESS_ROLES: broker
+      KAFKA_LISTENERS: BROKER://:29092,HOST://:39092
+      KAFKA_ADVERTISED_LISTENERS: BROKER://kafka4:29092,HOST://localhost:19094
+    volumes: [kafka4-data:/var/lib/kafka/data]
+  kafka-tools:
+    image: apache/kafka:4.4.0
+    entrypoint: ["bash", "-ec"]
+    command: ["sleep infinity"]
+    environment:
+      # La herramienta también arranca con el Java de la imagen afectada
+      KAFKA_OPTS: -XX:-UseBASE64Intrinsics
+    volumes: ["./:/workspace"]
+    healthcheck:
+      test: ["CMD", "nc", "-z", "kafka1", "29092"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+    depends_on: [kafka1, kafka2, kafka3]
+volumes:
+  kafka1-data:
+  kafka2-data:
+  kafka3-data:
+  kafka4-data:

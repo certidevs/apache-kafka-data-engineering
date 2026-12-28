@@ -1,0 +1,34 @@
+{
+  "title": "Brújula - Kafka 4 medidas",
+  "uid": "brujula-kafka-4",
+  "schemaVersion": 39,
+  "refresh": "15s",
+  "time": {"from": "now-10m", "to": "now"},
+  "panels": [
+    {
+      "id": 1, "title": "Réplicas atrasadas", "type": "timeseries",
+      "gridPos": {"x": 0, "y": 0, "w": 12, "h": 8},
+      "targets": [{"refId": "A", "legendFormat": "réplicas atrasadas",
+        "expr": "sum(kafka_server_replicamanager_underreplicatedpartitions)"}]
+    },
+    {
+      "id": 2, "title": "Particiones sin líder", "type": "timeseries",
+      "gridPos": {"x": 12, "y": 0, "w": 12, "h": 8},
+      "targets": [{"refId": "A", "legendFormat": "sin líder",
+        "expr": "max(kafka_controller_offlinepartitionscount)"}]
+    },
+    {
+      "id": 3, "title": "Escritura p99 (ms)", "type": "timeseries",
+      "gridPos": {"x": 0, "y": 8, "w": 12, "h": 9},
+      "fieldConfig": {"defaults": {"unit": "ms", "min": 0}},
+      "targets": [{"refId": "A", "legendFormat": "p99",
+        "expr": "max(kafka_network_requestmetrics_totaltimems{quantile=\"0.99\"})"}]
+    },
+    {
+      "id": 4, "title": "Retraso por grupo", "type": "timeseries",
+      "gridPos": {"x": 12, "y": 8, "w": 12, "h": 9},
+      "targets": [{"refId": "A", "legendFormat": "{{consumergroup}} en {{topic}}",
+        "expr": "sum by (consumergroup, topic) (kafka_consumergroup_lag)"}]
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+[project]
+name = "apache-kafka-data-engineering"
+version = "0.1.0"
+description = "Código, datos y prácticas del curso de Apache Kafka"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.12"
+dependencies = [
+    "confluent-kafka[avro,json,protobuf,schemaregistry]",
+    "grpcio-tools",
+    "psycopg[binary]",
+    "tzdata",
+]
+
+[dependency-groups]
+comprobacion = [
+    "pytest",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["plantillas"]
+pythonpath = ["plantillas/cliente-python", "plantillas/informe-grupo"]
